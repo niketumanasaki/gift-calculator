@@ -220,14 +220,32 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
     transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
 .theme-select:hover { border-color: var(--ice); }
-.theme-select option {
-    background: var(--panel);
-    color: var(--text);
+.theme-select option { background: var(--panel); color: var(--text); }
+.theme-select option:checked, .theme-select option:hover { background: var(--ice); color: var(--bg); }
+
+/* Модальное окно инструкции */
+.modal-overlay {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 3000; padding: 20px; backdrop-filter: blur(4px);
 }
-.theme-select option:checked,
-.theme-select option:hover {
-    background: var(--ice);
-    color: var(--bg);
+.modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px; max-width: 640px; width: 100%;
+    max-height: 85vh; overflow-y: auto; color: var(--text);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.modal h2 { font-size: 18px; margin-bottom: 12px; color: var(--ice); }
+.modal h3 { font-size: 14px; margin: 16px 0 8px; color: var(--green); }
+.modal p, .modal li { font-size: 13px; line-height: 1.55; color: var(--text); }
+.modal ul { padding-left: 18px; margin: 6px 0 10px; }
+.modal kbd {
+    display: inline-block; padding: 1px 6px; border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border);
+    font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ice);
+}
+.modal-close {
+    margin-top: 18px; width: 100%;
 }
 </style>
 </head>
@@ -289,6 +307,7 @@ function App() {
     const [toast, setToast] = useState('');
     const [autoCopy, setAutoCopy] = useState(true);
     const [theme, setTheme] = useState('pine');
+    const [showHelp, setShowHelp] = useState(false);
     const inputRefs = useRef([]);
     const priceRefs = useRef([]);
 
@@ -354,9 +373,7 @@ function App() {
         if (e.key === 'Enter') {
             e.preventDefault();
             if (e.shiftKey) {
-                if (index > 0) {
-                    inputRefs.current[index - 1]?.focus();
-                }
+                if (index > 0) inputRefs.current[index - 1]?.focus();
                 return;
             }
             if (index === items.length - 1) {
@@ -421,7 +438,6 @@ function App() {
         showToast('Отчёт скачан');
     };
 
-    // Глобальные горячие клавиши
     useEffect(() => {
         const onGlobalKey = (e) => {
             const tag = (document.activeElement?.tagName || '').toLowerCase();
@@ -485,6 +501,7 @@ function App() {
                             <option key={t.id} value={t.id}>{t.name}</option>
                         ))}
                     </select>
+                    <button className="btn-ghost" onClick={() => setShowHelp(true)}>📖 Инструкция</button>
                     <a
                         href="https://t.me/giftcalc_feedback_bot"
                         target="_blank"
@@ -623,6 +640,45 @@ function App() {
                     Напишите боту
                 </a>
             </div>
+
+            {showHelp && (
+                <div className="modal-overlay" onClick={() => setShowHelp(false)}>
+                    <div className="modal" onClick={(e) => e.stopPropagation()}>
+                        <h2>📖 Как пользоваться калькулятором</h2>
+                        <p>Введите цену подарка в поле «Цена» и количество в поле «Кол-во». Сумма и вес считаются автоматически.</p>
+
+                        <h3>🖱 Кнопки и поля</h3>
+                        <ul>
+                            <li><b>−</b> / <b>+</b> — уменьшить/увеличить количество.</li>
+                            <li><b>Цена</b> — можно вводить вручную.</li>
+                            <li><b>Копировать</b> — копирует итоговую сумму.</li>
+                            <li><b>Чек</b> — копирует краткий чек.</li>
+                            <li><b>+ Записать сделку</b> — сохраняет расчёт в журнал и обнуляет количество.</li>
+                            <li><b>Сброс</b> — обнуляет количество, цены остаются.</li>
+                            <li><b>Экспорт CSV</b> — сохраняет отчёт для Excel.</li>
+                        </ul>
+
+                        <h3>⌨️ Горячие клавиши</h3>
+                        <ul>
+                            <li><kbd>↑</kbd> / <kbd>↓</kbd> в поле «Цена» — ±100 ₽.</li>
+                            <li><kbd>↑</kbd> / <kbd>↓</kbd> в поле «Кол-во» — ±1.</li>
+                            <li><kbd>Enter</kbd> — переход к следующей строке; на последней — копирование суммы.</li>
+                            <li><kbd>Shift</kbd> + <kbd>Enter</kbd> — переход к предыдущей строке.</li>
+                            <li><kbd>Alt</kbd> + <kbd>1..5</kbd> — фокус на поле цены нужной строки.</li>
+                            <li><kbd>Alt</kbd> + <kbd>Q</kbd> — фокус на поле количества первой строки.</li>
+                            <li><kbd>Ctrl</kbd> + <kbd>S</kbd> — записать сделку.</li>
+                            <li><kbd>Ctrl</kbd> + <kbd>C</kbd> — копировать сумму (если фокус не в поле ввода).</li>
+                            <li><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> — копировать чек.</li>
+                            <li><kbd>Ctrl</kbd> + <kbd>R</kbd> — сбросить количество.</li>
+                        </ul>
+
+                        <h3>💾 Сохранение</h3>
+                        <p>Цены автоматически сохраняются между запусками. Количество и журнал — только на время сессии.</p>
+
+                        <button className="btn-primary modal-close" onClick={() => setShowHelp(false)}>Понятно</button>
+                    </div>
+                </div>
+            )}
 
             {toast && <div className="toast">{toast}</div>}
         </div>
