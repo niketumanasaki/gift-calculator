@@ -417,4 +417,155 @@ function App() {
                         onChange={(e) => setTheme(e.target.value)}
                         title="Выбрать тему"
                     >
-                        {
+                        {THEMES.map(t => (
+                            <option key={t.id} value={t.id}>{t.name}</option>
+                        ))}
+                    </select>
+                    <a
+                        href="https://t.me/giftcalc_feedback_bot"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-ghost"
+                    >
+                        💬 Предложить идею
+                    </a>
+                    <button className="btn-danger" onClick={clearAll}>Сброс</button>
+                    <button className="btn-primary" onClick={handleSaveDeal}>+ Записать сделку</button>
+                </div>
+            </div>
+
+            <div className="container">
+                <div className="panel">
+                    <div className="list-headers">
+                        <div>Подарок</div>
+                        <div>Цена</div>
+                        <div style={{textAlign: 'center'}}>Кол-во</div>
+                        <div>Вес</div>
+                        <div>Сумма</div>
+                    </div>
+
+                    {items.map((item, index) => (
+                        <div key={item.id} className={`row ${item.qty > 0 ? 'active' : ''}`}>
+                            <div className="row-name">
+                                <div className="row-icon">
+                                    <GiftIcon color={item.color} />
+                                    <div className="icon-dot" style={{backgroundColor: item.color, color: item.color}}></div>
+                                </div>
+                                <div>
+                                    {item.name}
+                                    <div className="row-sub">#{index + 1}</div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <input
+                                    type="number"
+                                    value={item.price}
+                                    onChange={(e) => updateField(item.id, 'price', e.target.value)}
+                                    onKeyDown={(e) => handlePriceKeyDown(e, index)}
+                                    title="Нажмите сюда и используйте ↑↓ для изменения цены на 100"
+                                />
+                            </div>
+
+                            <div className="qty-stepper">
+                                <button className="qty-btn" onClick={() => changeQty(item.id, -1)} title="Уменьшить">−</button>
+                                <input
+                                    type="number"
+                                    className="qty-input"
+                                    value={item.qty}
+                                    ref={el => inputRefs.current[index] = el}
+                                    onChange={(e) => updateField(item.id, 'qty', e.target.value)}
+                                    onKeyDown={(e) => handleKeyDown(e, index)}
+                                    title="Нажмите сюда и используйте ↑↓ для изменения количества"
+                                />
+                                <button className="qty-btn" onClick={() => changeQty(item.id, 1)} title="Увеличить">+</button>
+                            </div>
+
+                            <div className="row-weight">{item.qty > 0 ? `${item.qty * WEIGHT_PER_ITEM} г` : '—'}</div>
+                            <div className={`row-sum ${item.qty === 0 ? 'empty' : ''}`}>{(item.price * item.qty).toLocaleString('ru-RU')}</div>
+                        </div>
+                    ))}
+
+                    <div className="total-box">
+                        <div className="total-flex">
+                            <div>
+                                <div className="total-label">Итого к оплате · {totalQty} шт.</div>
+                                <div className="total-value">{totalSum.toLocaleString('ru-RU')} ₽</div>
+                            </div>
+                            <div className="weight-badge">⚖ {totalWeight} г</div>
+                            <div className="total-actions">
+                                <button className="btn-ice" onClick={handleCopySum}>Копировать</button>
+                                <button className="btn-ghost" onClick={handleCopyReceipt}>Чек</button>
+                            </div>
+                        </div>
+                        <label className="auto-copy">
+                            <input type="checkbox" checked={autoCopy} onChange={(e) => setAutoCopy(e.target.checked)} />
+                            Авто-копирование суммы после Enter
+                        </label>
+                    </div>
+                </div>
+
+                <div className="right-panel">
+                    <div className="panel">
+                        <div className="card-title">
+                            <StatIcon />
+                            Статистика сессии
+                            <span className="badge">{session.deals} сделок</span>
+                        </div>
+                        <div className="stat-grid">
+                            <div className="stat-card">
+                                <div className="label">Продано</div>
+                                <div className="value ice">{session.totalQty}</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="label">Вес</div>
+                                <div className="value gold">{session.totalWeight} г</div>
+                            </div>
+                        </div>
+                        <div className="history-item" style={{marginBottom: '12px'}}>
+                            <div className="history-header"><span>Выручка</span><span>{session.totalSum.toLocaleString('ru-RU')} ₽</span></div>
+                        </div>
+                        <button className="btn-ghost" onClick={handleExportCSV} style={{width: '100%'}}>📥 Экспорт CSV</button>
+                    </div>
+
+                    <div className="panel">
+                        <div className="card-title">
+                            📋 Журнал сделок
+                        </div>
+                        <div className="history-list">
+                            {history.length === 0 ? (
+                                <div className="empty-state">❄ Пока нет записанных сделок</div>
+                            ) : (
+                                history.map((deal) => (
+                                    <div key={deal.id} className="history-item">
+                                        <div className="history-header"><span>{deal.time}</span><span>{deal.sum.toLocaleString('ru-RU')} ₽</span></div>
+                                        <div className="history-details">{deal.itemsText}</div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="footer">
+                💡 Есть идея или нашли баг?{' '}
+                <a
+                    href="https://t.me/giftcalc_feedback_bot"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Напишите боту
+                </a>
+            </div>
+
+            {toast && <div className="toast">{toast}</div>}
+        </div>
+    );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
