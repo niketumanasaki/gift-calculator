@@ -9,7 +9,6 @@
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <style>
-/* Темы через CSS-переменные */
 :root, [data-theme="pine"] {
     --bg: #0a0f0d;
     --panel: rgba(20, 27, 23, 0.9);
@@ -70,19 +69,20 @@
         linear-gradient(180deg, #0f281a 0%, #08140d 50%, #040a06 100%);
 }
 
+/* Приглушённый "Рассвет" */
 [data-theme="dawn"] {
-    --bg: #f4efe8;
-    --panel: rgba(255, 255, 255, 0.85);
-    --input: #ffffff;
-    --text: #1f1b16;
-    --muted: #6c6358;
-    --green: #1f8a5b;
-    --red: #c0392b;
-    --border: rgba(120, 100, 80, 0.2);
-    --ice: #2f6fb3;
-    --bg-gradient: radial-gradient(ellipse 45% 70% at 20% 0%, rgba(255, 210, 150, 0.35), transparent 62%),
-        radial-gradient(ellipse 40% 65% at 80% 0%, rgba(180, 220, 255, 0.3), transparent 65%),
-        linear-gradient(180deg, #f7e9d8 0%, #f4efe8 50%, #efe8de 100%);
+    --bg: #e9e4dc;
+    --panel: rgba(250, 248, 244, 0.88);
+    --input: #f4f0ea;
+    --text: #2b2a27;
+    --muted: #7c756b;
+    --green: #3f8f6b;
+    --red: #b4534b;
+    --border: rgba(90, 80, 70, 0.18);
+    --ice: #4f7fa8;
+    --bg-gradient: radial-gradient(ellipse 45% 70% at 20% 0%, rgba(210, 190, 160, 0.35), transparent 62%),
+        radial-gradient(ellipse 40% 65% at 80% 0%, rgba(180, 200, 220, 0.25), transparent 65%),
+        linear-gradient(180deg, #ece7df 0%, #e9e4dc 50%, #e2dcd2 100%);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -126,7 +126,7 @@ body {
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(159, 211, 255, 0.1); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--ice); }
 .title { font-size: 21px; font-weight: 800; color: #fff; letter-spacing: 0.4px; }
-[data-theme="dawn"] .title { color: #1f1b16; }
+[data-theme="dawn"] .title { color: #2b2a27; }
 .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
@@ -151,7 +151,7 @@ a.btn-ghost:hover { border-color: var(--ice); color: var(--ice); }
 .row:hover { background: rgba(255, 255, 255, 0.025); border-color: var(--border); }
 .row.active { background: rgba(123, 227, 160, 0.07); border-left: 2px solid var(--green); }
 [data-theme="dawn"] .row:hover { background: rgba(0, 0, 0, 0.03); }
-[data-theme="dawn"] .row.active { background: rgba(31, 138, 91, 0.08); }
+[data-theme="dawn"] .row.active { background: rgba(63, 143, 107, 0.08); }
 .row-name { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 13.5px; color: var(--text); }
 .row-icon { width: 36px; height: 36px; border-radius: 9px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; }
 [data-theme="dawn"] .row-icon { background: rgba(0, 0, 0, 0.03); }
@@ -205,7 +205,7 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
 .footer a { color: var(--ice); text-decoration: none; border-bottom: 1px dashed var(--border); }
 .footer a:hover { border-bottom-style: solid; }
 
-/* Кнопка переключения темы */
+/* --- ИСПРАВЛЕНИЕ ВЫПАДАЮЩЕГО СПИСКА ТЕМ --- */
 .theme-select {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border);
@@ -216,9 +216,20 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
+    color-scheme: dark;
 }
 [data-theme="dawn"] .theme-select {
-    background: #fff;
+    background: #f4f0ea;
+    color: #2b2a27;
+    color-scheme: light;
+}
+.theme-select option {
+    background: #111812;
+    color: #e8efe6;
+}
+[data-theme="dawn"] .theme-select option {
+    background: #f4f0ea;
+    color: #2b2a27;
 }
 </style>
 </head>
