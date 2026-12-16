@@ -89,7 +89,7 @@ body {
 }
 .title { font-size: 21px; font-weight: 800; color: #fff; letter-spacing: 0.4px; }
 .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
-.header-actions { display: flex; gap: 10px; }
+.header-actions { display: flex; gap: 10px; align-items: center; }
 
 button {
     cursor: pointer; border: none; border-radius: 10px;
@@ -107,6 +107,27 @@ button:active { transform: scale(0.95); filter: brightness(1.12); }
 .btn-primary:hover { filter: brightness(1.08); }
 .btn-ice { background: rgba(159, 211, 255, 0.12); border: 1px solid rgba(159, 211, 255, 0.45); color: var(--ice); }
 .btn-ice:hover { background: rgba(159, 211, 255, 0.22); }
+
+/* Стиль для ссылки-кнопки Telegram */
+a.btn-ghost {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+}
+a.btn-ghost:hover {
+    border-color: var(--ice);
+    color: var(--ice);
+}
 
 .panel {
     background: var(--panel);
@@ -388,6 +409,14 @@ function App() {
                     </div>
                 </div>
                 <div className="header-actions">
+                    <a
+                        href="https://t.me/giftcalc_feedback_bot"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-ghost"
+                    >
+                        💬 Предложить идею
+                    </a>
                     <button className="btn-danger" onClick={clearAll}>Сброс</button>
                     <button className="btn-primary" onClick={handleSaveDeal}>+ Записать сделку</button>
                 </div>
