@@ -15,9 +15,3 @@
 ## Запуск
 Просто откройте сайт:
 👉 https://niketumanasaki.github.io/gift-calculator/
-
-## Для разработчиков
-Проект также можно запустить локально через Electron:
-```bash
-npm install
-npm start
