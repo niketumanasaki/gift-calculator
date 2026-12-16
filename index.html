@@ -65,7 +65,6 @@
         radial-gradient(ellipse 40% 65% at 80% 0%, rgba(140, 220, 160, 0.10), transparent 65%),
         linear-gradient(180deg, #0f281a 0%, #08140d 50%, #040a06 100%);
 }
-/* Прикольная тема "Неон" */
 [data-theme="neon"] {
     --bg: #0b0416;
     --panel: rgba(24, 10, 44, 0.92);
@@ -80,7 +79,6 @@
         radial-gradient(ellipse 40% 65% at 80% 0%, rgba(255, 80, 200, 0.18), transparent 65%),
         linear-gradient(180deg, #1a0730 0%, #0b0416 50%, #05010a 100%);
 }
-/* Прикольная тема "Космос" */
 [data-theme="cosmos"] {
     --bg: #050b18;
     --panel: rgba(10, 18, 36, 0.92);
@@ -208,8 +206,9 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
 .footer a { color: var(--ice); text-decoration: none; border-bottom: 1px dashed var(--border); }
 .footer a:hover { border-bottom-style: solid; }
 
+/* --- ВЫПАДАЮЩИЙ СПИСОК ТЕМ, ПОДСТРАИВАЮЩИЙСЯ ПОД ТЕМУ --- */
 .theme-select {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--panel);
     border: 1px solid var(--border);
     color: var(--text);
     border-radius: 10px;
@@ -219,10 +218,17 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
     font-family: inherit;
     cursor: pointer;
     color-scheme: dark;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
+.theme-select:hover { border-color: var(--ice); }
 .theme-select option {
-    background: #111812;
-    color: #e8efe6;
+    background: var(--panel);
+    color: var(--text);
+}
+.theme-select option:checked,
+.theme-select option:hover {
+    background: var(--ice);
+    color: var(--bg);
 }
 </style>
 </head>
