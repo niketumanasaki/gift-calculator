@@ -23,7 +23,6 @@
         radial-gradient(ellipse 40% 65% at 50% 0%, rgba(120, 170, 255, 0.10), transparent 65%),
         linear-gradient(180deg, #0d1a17 0%, #0a0f0d 48%, #070a08 100%);
 }
-
 [data-theme="midnight"] {
     --bg: #07101f;
     --panel: rgba(15, 25, 45, 0.92);
@@ -38,7 +37,6 @@
         radial-gradient(ellipse 40% 65% at 80% 0%, rgba(120, 200, 255, 0.12), transparent 65%),
         linear-gradient(180deg, #0a1a33 0%, #07101f 50%, #040912 100%);
 }
-
 [data-theme="gold"] {
     --bg: #121110;
     --panel: rgba(28, 26, 22, 0.92);
@@ -53,7 +51,6 @@
         radial-gradient(ellipse 40% 65% at 80% 0%, rgba(200, 160, 80, 0.10), transparent 65%),
         linear-gradient(180deg, #1c1a16 0%, #121110 50%, #0a0908 100%);
 }
-
 [data-theme="forest"] {
     --bg: #08140d;
     --panel: rgba(18, 34, 24, 0.92);
@@ -68,21 +65,35 @@
         radial-gradient(ellipse 40% 65% at 80% 0%, rgba(140, 220, 160, 0.10), transparent 65%),
         linear-gradient(180deg, #0f281a 0%, #08140d 50%, #040a06 100%);
 }
-
-/* Приглушённый "Рассвет" */
-[data-theme="dawn"] {
-    --bg: #e9e4dc;
-    --panel: rgba(250, 248, 244, 0.88);
-    --input: #f4f0ea;
-    --text: #2b2a27;
-    --muted: #7c756b;
-    --green: #3f8f6b;
-    --red: #b4534b;
-    --border: rgba(90, 80, 70, 0.18);
-    --ice: #4f7fa8;
-    --bg-gradient: radial-gradient(ellipse 45% 70% at 20% 0%, rgba(210, 190, 160, 0.35), transparent 62%),
-        radial-gradient(ellipse 40% 65% at 80% 0%, rgba(180, 200, 220, 0.25), transparent 65%),
-        linear-gradient(180deg, #ece7df 0%, #e9e4dc 50%, #e2dcd2 100%);
+/* Прикольная тема "Неон" */
+[data-theme="neon"] {
+    --bg: #0b0416;
+    --panel: rgba(24, 10, 44, 0.92);
+    --input: #07030f;
+    --text: #f1e6ff;
+    --muted: #a58fd6;
+    --green: #b388ff;
+    --red: #ff5ad1;
+    --border: rgba(179, 136, 255, 0.35);
+    --ice: #ff7ae6;
+    --bg-gradient: radial-gradient(ellipse 45% 70% at 20% 0%, rgba(180, 60, 255, 0.25), transparent 62%),
+        radial-gradient(ellipse 40% 65% at 80% 0%, rgba(255, 80, 200, 0.18), transparent 65%),
+        linear-gradient(180deg, #1a0730 0%, #0b0416 50%, #05010a 100%);
+}
+/* Прикольная тема "Космос" */
+[data-theme="cosmos"] {
+    --bg: #050b18;
+    --panel: rgba(10, 18, 36, 0.92);
+    --input: #030712;
+    --text: #dbeafe;
+    --muted: #7c93c4;
+    --green: #67e8f9;
+    --red: #fb7185;
+    --border: rgba(103, 232, 249, 0.28);
+    --ice: #a78bfa;
+    --bg-gradient: radial-gradient(ellipse 50% 70% at 20% 0%, rgba(80, 120, 255, 0.2), transparent 62%),
+        radial-gradient(ellipse 45% 65% at 80% 0%, rgba(160, 80, 255, 0.16), transparent 65%),
+        linear-gradient(180deg, #08142a 0%, #050b18 50%, #02040a 100%);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -126,7 +137,6 @@ body {
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(159, 211, 255, 0.1); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--ice); }
 .title { font-size: 21px; font-weight: 800; color: #fff; letter-spacing: 0.4px; }
-[data-theme="dawn"] .title { color: #2b2a27; }
 .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
@@ -150,11 +160,8 @@ a.btn-ghost:hover { border-color: var(--ice); color: var(--ice); }
 .row { display: grid; grid-template-columns: 2.1fr 1.05fr 1.1fr 0.85fr 1.15fr; gap: 10px; align-items: center; padding: 10px; border-radius: 10px; border: 1px solid transparent; transition: background 0.15s; margin-bottom: 4px; }
 .row:hover { background: rgba(255, 255, 255, 0.025); border-color: var(--border); }
 .row.active { background: rgba(123, 227, 160, 0.07); border-left: 2px solid var(--green); }
-[data-theme="dawn"] .row:hover { background: rgba(0, 0, 0, 0.03); }
-[data-theme="dawn"] .row.active { background: rgba(63, 143, 107, 0.08); }
 .row-name { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 13.5px; color: var(--text); }
 .row-icon { width: 36px; height: 36px; border-radius: 9px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; }
-[data-theme="dawn"] .row-icon { background: rgba(0, 0, 0, 0.03); }
 .icon-dot { position: absolute; bottom: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
 .row-sub { font-size: 10px; color: var(--muted); margin-top: 1px; font-weight: 400; }
 
@@ -163,7 +170,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; width:
 input[type="number"]:focus { outline: none; border-color: var(--ice); }
 
 .qty-stepper { display: flex; align-items: center; gap: 4px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
-[data-theme="dawn"] .qty-stepper { background: rgba(0, 0, 0, 0.05); }
 .qty-btn { width: 28px; height: 30px; border-radius: 6px; background: rgba(159, 211, 255, 0.1); border: 1px solid var(--border); color: var(--ice); font-size: 17px; font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; }
 .qty-btn:hover { background: rgba(159, 211, 255, 0.22); }
 .qty-stepper input.qty-input { text-align: center; color: var(--green); font-weight: 700; border: none; background: transparent; padding: 0 4px; font-size: 15px; width: 100%; min-width: 32px; }
@@ -171,7 +177,6 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
 .row-weight { text-align: center; font-size: 12.5px; color: var(--muted); }
 .row-sum { text-align: right; font-size: 14px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
 .row-sum.empty { color: rgba(140, 154, 140, 0.25); }
-[data-theme="dawn"] .row-sum.empty { color: rgba(0,0,0,0.25); }
 
 .total-box { margin-top: 18px; padding: 18px 20px; border-radius: 14px; background: rgba(123, 227, 160, 0.07); border: 1px solid rgba(123, 227, 160, 0.35); position: sticky; bottom: 14px; z-index: 10; }
 .total-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
@@ -187,7 +192,6 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
 .card-title .badge { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--ice); background: rgba(159, 211, 255, 0.1); padding: 2px 9px; border-radius: 20px; border: 1px solid var(--border); }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .stat-card { background: rgba(255, 255, 255, 0.025); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
-[data-theme="dawn"] .stat-card { background: rgba(0, 0, 0, 0.03); }
 .stat-card .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
 .stat-card .value { font-size: 21px; font-weight: 800; }
 .stat-card .value.ice { color: var(--green); }
@@ -195,7 +199,6 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
 
 .history-list { max-height: 220px; overflow-y: auto; padding-right: 4px; }
 .history-item { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; margin-bottom: 8px; font-size: 12px; }
-[data-theme="dawn"] .history-item { background: rgba(0, 0, 0, 0.03); }
 .history-header { display: flex; justify-content: space-between; color: var(--ice); font-weight: 600; margin-bottom: 4px; }
 .history-details { color: var(--muted); font-size: 11px; line-height: 1.4; }
 .empty-state { text-align: center; color: var(--muted); font-size: 12px; padding: 20px 0; opacity: 0.7; }
@@ -205,7 +208,6 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
 .footer a { color: var(--ice); text-decoration: none; border-bottom: 1px dashed var(--border); }
 .footer a:hover { border-bottom-style: solid; }
 
-/* --- ИСПРАВЛЕНИЕ ВЫПАДАЮЩЕГО СПИСКА ТЕМ --- */
 .theme-select {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border);
@@ -218,18 +220,9 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
     cursor: pointer;
     color-scheme: dark;
 }
-[data-theme="dawn"] .theme-select {
-    background: #f4f0ea;
-    color: #2b2a27;
-    color-scheme: light;
-}
 .theme-select option {
     background: #111812;
     color: #e8efe6;
-}
-[data-theme="dawn"] .theme-select option {
-    background: #f4f0ea;
-    color: #2b2a27;
 }
 </style>
 </head>
@@ -256,7 +249,8 @@ const THEMES = [
     { id: 'midnight', name: 'Синяя ночь' },
     { id: 'gold', name: 'Уголь и золото' },
     { id: 'forest', name: 'Зимний лес' },
-    { id: 'dawn', name: 'Рассвет' },
+    { id: 'neon', name: 'Неон' },
+    { id: 'cosmos', name: 'Космос' },
 ];
 
 const INITIAL_ITEMS = [
@@ -305,7 +299,7 @@ function App() {
                 }
             }
             const savedTheme = localStorage.getItem(THEME_KEY);
-            if (savedTheme) setTheme(savedTheme);
+            if (savedTheme && THEMES.some(t => t.id === savedTheme)) setTheme(savedTheme);
         } catch (e) {}
     }, []);
 
@@ -423,155 +417,4 @@ function App() {
                         onChange={(e) => setTheme(e.target.value)}
                         title="Выбрать тему"
                     >
-                        {THEMES.map(t => (
-                            <option key={t.id} value={t.id}>{t.name}</option>
-                        ))}
-                    </select>
-                    <a
-                        href="https://t.me/giftcalc_feedback_bot"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-ghost"
-                    >
-                        💬 Предложить идею
-                    </a>
-                    <button className="btn-danger" onClick={clearAll}>Сброс</button>
-                    <button className="btn-primary" onClick={handleSaveDeal}>+ Записать сделку</button>
-                </div>
-            </div>
-
-            <div className="container">
-                <div className="panel">
-                    <div className="list-headers">
-                        <div>Подарок</div>
-                        <div>Цена</div>
-                        <div style={{textAlign: 'center'}}>Кол-во</div>
-                        <div>Вес</div>
-                        <div>Сумма</div>
-                    </div>
-
-                    {items.map((item, index) => (
-                        <div key={item.id} className={`row ${item.qty > 0 ? 'active' : ''}`}>
-                            <div className="row-name">
-                                <div className="row-icon">
-                                    <GiftIcon color={item.color} />
-                                    <div className="icon-dot" style={{backgroundColor: item.color, color: item.color}}></div>
-                                </div>
-                                <div>
-                                    {item.name}
-                                    <div className="row-sub">#{index + 1}</div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <input
-                                    type="number"
-                                    value={item.price}
-                                    onChange={(e) => updateField(item.id, 'price', e.target.value)}
-                                    onKeyDown={(e) => handlePriceKeyDown(e, index)}
-                                    title="Нажмите сюда и используйте ↑↓ для изменения цены на 100"
-                                />
-                            </div>
-
-                            <div className="qty-stepper">
-                                <button className="qty-btn" onClick={() => changeQty(item.id, -1)} title="Уменьшить">−</button>
-                                <input
-                                    type="number"
-                                    className="qty-input"
-                                    value={item.qty}
-                                    ref={el => inputRefs.current[index] = el}
-                                    onChange={(e) => updateField(item.id, 'qty', e.target.value)}
-                                    onKeyDown={(e) => handleKeyDown(e, index)}
-                                    title="Нажмите сюда и используйте ↑↓ для изменения количества"
-                                />
-                                <button className="qty-btn" onClick={() => changeQty(item.id, 1)} title="Увеличить">+</button>
-                            </div>
-
-                            <div className="row-weight">{item.qty > 0 ? `${item.qty * WEIGHT_PER_ITEM} г` : '—'}</div>
-                            <div className={`row-sum ${item.qty === 0 ? 'empty' : ''}`}>{(item.price * item.qty).toLocaleString('ru-RU')}</div>
-                        </div>
-                    ))}
-
-                    <div className="total-box">
-                        <div className="total-flex">
-                            <div>
-                                <div className="total-label">Итого к оплате · {totalQty} шт.</div>
-                                <div className="total-value">{totalSum.toLocaleString('ru-RU')} ₽</div>
-                            </div>
-                            <div className="weight-badge">⚖ {totalWeight} г</div>
-                            <div className="total-actions">
-                                <button className="btn-ice" onClick={handleCopySum}>Копировать</button>
-                                <button className="btn-ghost" onClick={handleCopyReceipt}>Чек</button>
-                            </div>
-                        </div>
-                        <label className="auto-copy">
-                            <input type="checkbox" checked={autoCopy} onChange={(e) => setAutoCopy(e.target.checked)} />
-                            Авто-копирование суммы после Enter
-                        </label>
-                    </div>
-                </div>
-
-                <div className="right-panel">
-                    <div className="panel">
-                        <div className="card-title">
-                            <StatIcon />
-                            Статистика сессии
-                            <span className="badge">{session.deals} сделок</span>
-                        </div>
-                        <div className="stat-grid">
-                            <div className="stat-card">
-                                <div className="label">Продано</div>
-                                <div className="value ice">{session.totalQty}</div>
-                            </div>
-                            <div className="stat-card">
-                                <div className="label">Вес</div>
-                                <div className="value gold">{session.totalWeight} г</div>
-                            </div>
-                        </div>
-                        <div className="history-item" style={{marginBottom: '12px'}}>
-                            <div className="history-header"><span>Выручка</span><span>{session.totalSum.toLocaleString('ru-RU')} ₽</span></div>
-                        </div>
-                        <button className="btn-ghost" onClick={handleExportCSV} style={{width: '100%'}}>📥 Экспорт CSV</button>
-                    </div>
-
-                    <div className="panel">
-                        <div className="card-title">
-                            📋 Журнал сделок
-                        </div>
-                        <div className="history-list">
-                            {history.length === 0 ? (
-                                <div className="empty-state">❄ Пока нет записанных сделок</div>
-                            ) : (
-                                history.map((deal) => (
-                                    <div key={deal.id} className="history-item">
-                                        <div className="history-header"><span>{deal.time}</span><span>{deal.sum.toLocaleString('ru-RU')} ₽</span></div>
-                                        <div className="history-details">{deal.itemsText}</div>
-                                    </div>
-                                ))
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="footer">
-                💡 Есть идея или нашли баг?{' '}
-                <a
-                    href="https://t.me/giftcalc_feedback_bot"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    Напишите боту
-                </a>
-            </div>
-
-            {toast && <div className="toast">{toast}</div>}
-        </div>
-    );
-}
-
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(<App />);
-</script>
-</body>
-</html>
+                        {
