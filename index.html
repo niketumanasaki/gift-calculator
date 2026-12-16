@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<link rel="icon" type="image/png" href="icon.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Новогодний Калькулятор Подарков</title>
+<title>Калькулятор Подарков</title>
+<link rel="icon" type="image/png" href="icon.png?v=2">
 <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -39,7 +39,6 @@ body {
     -webkit-user-select: none;
 }
 
-/* Лёгкие снежинки: только 14 штук, без фильтров */
 .snow-container { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
 .snowflake {
     position: absolute; top: -10px; background: #fff; border-radius: 50%;
@@ -247,7 +246,6 @@ const INITIAL_ITEMS = [
     { id: 5, name: 'Скромный', price: 0, qty: 0, color: '#9fd3ff' },
 ];
 
-// Быстрые SVG-иконки (без внешней библиотеки)
 const GiftIcon = ({ color }) => (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="8" width="18" height="4" rx="1"/>
