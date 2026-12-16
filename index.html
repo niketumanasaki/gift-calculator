@@ -206,7 +206,6 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
 .footer a { color: var(--ice); text-decoration: none; border-bottom: 1px dashed var(--border); }
 .footer a:hover { border-bottom-style: solid; }
 
-/* --- ВЫПАДАЮЩИЙ СПИСОК ТЕМ, ПОДСТРАИВАЮЩИЙСЯ ПОД ТЕМУ --- */
 .theme-select {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -291,6 +290,7 @@ function App() {
     const [autoCopy, setAutoCopy] = useState(true);
     const [theme, setTheme] = useState('pine');
     const inputRefs = useRef([]);
+    const priceRefs = useRef([]);
 
     useEffect(() => {
         try {
@@ -353,8 +353,18 @@ function App() {
     const handleKeyDown = (e, index) => {
         if (e.key === 'Enter') {
             e.preventDefault();
-            if (index === items.length - 1) { if (autoCopy) handleCopySum(); inputRefs.current[0]?.focus(); }
-            else { inputRefs.current[index + 1]?.focus(); }
+            if (e.shiftKey) {
+                if (index > 0) {
+                    inputRefs.current[index - 1]?.focus();
+                }
+                return;
+            }
+            if (index === items.length - 1) {
+                if (autoCopy) handleCopySum();
+                inputRefs.current[0]?.focus();
+            } else {
+                inputRefs.current[index + 1]?.focus();
+            }
             return;
         }
         if (e.key === 'ArrowUp') { e.preventDefault(); changeQty(items[index].id, 1); }
@@ -364,6 +374,11 @@ function App() {
     const handlePriceKeyDown = (e, index) => {
         if (e.key === 'ArrowUp') { e.preventDefault(); changePrice(items[index].id, 100); }
         else if (e.key === 'ArrowDown') { e.preventDefault(); changePrice(items[index].id, -100); }
+        else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (index === items.length - 1) inputRefs.current[0]?.focus();
+            else inputRefs.current[index + 1]?.focus();
+        }
     };
 
     const handleCopySum = () => { navigator.clipboard.writeText(`${totalSum.toLocaleString('ru-RU')} ₽`); showToast('Сумма скопирована'); };
@@ -406,6 +421,49 @@ function App() {
         showToast('Отчёт скачан');
     };
 
+    // Глобальные горячие клавиши
+    useEffect(() => {
+        const onGlobalKey = (e) => {
+            const tag = (document.activeElement?.tagName || '').toLowerCase();
+            const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+            if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                handleSaveDeal();
+                return;
+            }
+            if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'c') {
+                if (inInput) return;
+                e.preventDefault();
+                handleCopySum();
+                return;
+            }
+            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'c') {
+                e.preventDefault();
+                handleCopyReceipt();
+                return;
+            }
+            if (e.ctrlKey && e.key.toLowerCase() === 'r') {
+                e.preventDefault();
+                clearAll();
+                return;
+            }
+            if (e.altKey && e.key >= '1' && e.key <= '5') {
+                e.preventDefault();
+                const idx = parseInt(e.key, 10) - 1;
+                if (priceRefs.current[idx]) priceRefs.current[idx].focus();
+                return;
+            }
+            if (e.altKey && e.key.toLowerCase() === 'q') {
+                e.preventDefault();
+                inputRefs.current[0]?.focus();
+                return;
+            }
+        };
+        window.addEventListener('keydown', onGlobalKey);
+        return () => window.removeEventListener('keydown', onGlobalKey);
+    }, [items, session, history]);
+
     return (
         <div>
             <div className="header">
@@ -413,7 +471,7 @@ function App() {
                     <div className="brand-icon"><GiftIcon color="#9fd3ff" /></div>
                     <div>
                         <div className="title">КАЛЬКУЛЯТОР ПОДАРКОВ</div>
-                        <div className="subtitle">Цены сохраняются между запусками</div>
+                        <div className="subtitle">Ctrl+S — записать · Ctrl+C — сумма · Alt+1..5 — цена</div>
                     </div>
                 </div>
                 <div className="header-actions">
@@ -466,6 +524,7 @@ function App() {
                             <div>
                                 <input
                                     type="number"
+                                    ref={el => priceRefs.current[index] = el}
                                     value={item.price}
                                     onChange={(e) => updateField(item.id, 'price', e.target.value)}
                                     onKeyDown={(e) => handlePriceKeyDown(e, index)}
