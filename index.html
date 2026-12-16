@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогодний Калькулятор Подарков</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root {
+    --bg: #0a0f0d;
+    --panel: rgba(20, 27, 23, 0.9);
+    --input: #0a0d0b;
+    --text: #e8efe6;
+    --muted: #8c9a8c;
+    --green: #7be3a0;
+    --red: #ff7b7b;
+    --border: rgba(232, 201, 106, 0.16);
+    --ice: #9fd3ff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background-color: var(--bg);
+    background-image:
+        radial-gradient(ellipse 45% 70% at 20% 0%, rgba(82, 220, 160, 0.14), transparent 62%),
+        radial-gradient(ellipse 40% 65% at 50% 0%, rgba(120, 170, 255, 0.10), transparent 65%),
+        linear-gradient(180deg, #0d1a17 0%, #0a0f0d 48%, #070a08 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    padding: 20px;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Лёгкие снежинки: только 14 штук, без фильтров */
+.snow-container { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.snowflake {
+    position: absolute; top: -10px; background: #fff; border-radius: 50%;
+    opacity: 0.2; animation: fall linear infinite;
+}
+@keyframes fall {
+    0% { transform: translateY(0); opacity: 0; }
+    10% { opacity: 0.3; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(105vh); opacity: 0; }
+}
+.snowflake:nth-child(1)  { left: 4%;  width: 4px; height: 4px; animation-duration: 14s; }
+.snowflake:nth-child(2)  { left: 12%; width: 3px; height: 3px; animation-duration: 17s; animation-delay: 2s; }
+.snowflake:nth-child(3)  { left: 20%; width: 5px; height: 5px; animation-duration: 12s; animation-delay: 4s; }
+.snowflake:nth-child(4)  { left: 30%; width: 4px; height: 4px; animation-duration: 15s; animation-delay: 1s; }
+.snowflake:nth-child(5)  { left: 40%; width: 3px; height: 3px; animation-duration: 13s; animation-delay: 3s; }
+.snowflake:nth-child(6)  { left: 50%; width: 5px; height: 5px; animation-duration: 16s; animation-delay: 5s; }
+.snowflake:nth-child(7)  { left: 60%; width: 4px; height: 4px; animation-duration: 12s; animation-delay: 2.5s; }
+.snowflake:nth-child(8)  { left: 70%; width: 3px; height: 3px; animation-duration: 18s; animation-delay: 0.5s; }
+.snowflake:nth-child(9)  { left: 78%; width: 5px; height: 5px; animation-duration: 14s; animation-delay: 4.5s; }
+.snowflake:nth-child(10) { left: 86%; width: 4px; height: 4px; animation-duration: 11s; animation-delay: 3.5s; }
+.snowflake:nth-child(11) { left: 94%; width: 3px; height: 3px; animation-duration: 16s; animation-delay: 1.5s; }
+.snowflake:nth-child(12) { left: 8%;  width: 4px; height: 4px; animation-duration: 15s; animation-delay: 6s; }
+.snowflake:nth-child(13) { left: 36%; width: 3px; height: 3px; animation-duration: 13s; animation-delay: 8s; }
+.snowflake:nth-child(14) { left: 64%; width: 4px; height: 4px; animation-duration: 14s; animation-delay: 7s; }
+
+.container {
+    max-width: 1260px; margin: 0 auto;
+    display: grid; grid-template-columns: 1.55fr 0.85fr;
+    gap: 20px; position: relative; z-index: 1;
+}
+@media (max-width: 1000px) { .container { grid-template-columns: 1fr; } }
+
+.header {
+    max-width: 1260px; margin: 0 auto 20px auto;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 4px 16px 4px;
+    border-bottom: 1px solid var(--border);
+    position: relative; z-index: 1;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(159, 211, 255, 0.1);
+    border: 1px solid rgba(159, 211, 255, 0.4);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ice);
+}
+.title { font-size: 21px; font-weight: 800; color: #fff; letter-spacing: 0.4px; }
+.subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.header-actions { display: flex; gap: 10px; }
+
+button {
+    cursor: pointer; border: none; border-radius: 10px;
+    padding: 10px 16px; font-weight: 600; font-size: 12.5px;
+    transition: transform 0.1s ease, filter 0.15s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    font-family: inherit;
+}
+button:active { transform: scale(0.95); filter: brightness(1.12); }
+.btn-ghost { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); color: var(--text); }
+.btn-ghost:hover { border-color: var(--ice); color: var(--ice); }
+.btn-danger { background: rgba(255, 123, 123, 0.1); border: 1px solid rgba(255, 123, 123, 0.35); color: var(--red); }
+.btn-danger:hover { background: rgba(255, 123, 123, 0.18); }
+.btn-primary { background: linear-gradient(135deg, #e8c96a, #c9a94f); color: #16120a; }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ice { background: rgba(159, 211, 255, 0.12); border: 1px solid rgba(159, 211, 255, 0.45); color: var(--ice); }
+.btn-ice:hover { background: rgba(159, 211, 255, 0.22); }
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+}
+
+.list-headers {
+    display: grid; grid-template-columns: 2.1fr 1.05fr 1.1fr 0.85fr 1.15fr;
+    gap: 10px; padding: 0 10px 10px 10px;
+    font-size: 11px; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted);
+    border-bottom: 1px solid var(--border); margin-bottom: 10px;
+}
+.list-headers div:nth-child(2), .list-headers div:nth-child(5) { text-align: right; }
+.list-headers div:nth-child(3), .list-headers div:nth-child(4) { text-align: center; }
+
+.row {
+    display: grid; grid-template-columns: 2.1fr 1.05fr 1.1fr 0.85fr 1.15fr;
+    gap: 10px; align-items: center;
+    padding: 10px; border-radius: 10px;
+    border: 1px solid transparent; transition: background 0.15s; margin-bottom: 4px;
+}
+.row:hover { background: rgba(255, 255, 255, 0.025); border-color: var(--border); }
+.row.active { background: rgba(123, 227, 160, 0.07); border-left: 2px solid var(--green); }
+.row-name { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 13.5px; color: #fff; }
+.row-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; flex-shrink: 0;
+}
+.icon-dot { position: absolute; bottom: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
+.row-sub { font-size: 10px; color: var(--muted); margin-top: 1px; font-weight: 400; }
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] {
+    -moz-appearance: textfield; appearance: textfield;
+    width: 100%; background: var(--input);
+    border: 1px solid var(--border); color: var(--text);
+    padding: 8px 10px; border-radius: 8px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 14px; text-align: right;
+}
+input[type="number"]:focus { outline: none; border-color: var(--ice); }
+
+.qty-stepper {
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--border);
+    border-radius: 9px; padding: 3px;
+}
+.qty-btn {
+    width: 28px; height: 30px; border-radius: 6px;
+    background: rgba(159, 211, 255, 0.1);
+    border: 1px solid rgba(159, 211, 255, 0.35);
+    color: var(--ice);
+    font-size: 17px; font-weight: 800; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0;
+}
+.qty-btn:hover { background: rgba(159, 211, 255, 0.22); }
+.qty-stepper input.qty-input {
+    text-align: center; color: var(--green); font-weight: 700;
+    border: none; background: transparent; padding: 0 4px;
+    font-size: 15px; width: 100%; min-width: 32px;
+}
+.qty-stepper input.qty-input:focus { outline: none; }
+
+.row-weight { text-align: center; font-size: 12.5px; color: var(--muted); }
+.row-sum { text-align: right; font-size: 14px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+.row-sum.empty { color: rgba(140, 154, 140, 0.25); }
+
+.total-box {
+    margin-top: 18px; padding: 18px 20px; border-radius: 14px;
+    background: rgba(123, 227, 160, 0.07);
+    border: 1px solid rgba(123, 227, 160, 0.35);
+    position: sticky; bottom: 14px; z-index: 10;
+}
+.total-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.total-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 4px; }
+.total-value { font-size: 34px; font-weight: 800; color: #fff; letter-spacing: 0.4px; }
+.weight-badge {
+    font-size: 13px; color: var(--ice); font-weight: 600;
+    background: rgba(159, 211, 255, 0.08);
+    border: 1px solid rgba(159, 211, 255, 0.28);
+    padding: 6px 12px; border-radius: 9px;
+}
+.total-actions { display: flex; gap: 8px; }
+.auto-copy { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(140, 154, 140, 0.14); cursor: pointer; }
+.auto-copy input { accent-color: var(--ice); width: 15px; height: 15px; }
+
+.right-panel { display: flex; flex-direction: column; gap: 18px; }
+.card-title { font-size: 15px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.card-title .badge { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--ice); background: rgba(159, 211, 255, 0.1); padding: 2px 9px; border-radius: 20px; border: 1px solid rgba(159, 211, 255, 0.22); }
+
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.stat-card { background: rgba(255, 255, 255, 0.025); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.stat-card .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
+.stat-card .value { font-size: 21px; font-weight: 800; }
+.stat-card .value.ice { color: var(--green); }
+.stat-card .value.gold { color: var(--ice); }
+
+.history-list { max-height: 220px; overflow-y: auto; padding-right: 4px; }
+.history-item { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(159, 211, 255, 0.14); border-radius: 9px; padding: 10px 12px; margin-bottom: 8px; font-size: 12px; }
+.history-header { display: flex; justify-content: space-between; color: var(--ice); font-weight: 600; margin-bottom: 4px; }
+.history-details { color: var(--muted); font-size: 11px; line-height: 1.4; }
+.empty-state { text-align: center; color: var(--muted); font-size: 12px; padding: 20px 0; opacity: 0.7; }
+
+.toast { position: fixed; bottom: 20px; right: 20px; background: rgba(20, 27, 23, 0.96); border: 1px solid rgba(159, 211, 255, 0.45); border-left: 3px solid var(--ice); color: #fff; padding: 10px 18px; border-radius: 9px; font-size: 13px; font-weight: 500; z-index: 2000; }
+</style>
+</head>
+<body>
+
+<div class="snow-container">
+    <div class="snowflake"></div><div class="snowflake"></div><div class="snowflake"></div>
+    <div class="snowflake"></div><div class="snowflake"></div><div class="snowflake"></div>
+    <div class="snowflake"></div><div class="snowflake"></div><div class="snowflake"></div>
+    <div class="snowflake"></div><div class="snowflake"></div><div class="snowflake"></div>
+    <div class="snowflake"></div><div class="snowflake"></div>
+</div>
+
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useRef, useEffect } = React;
+const WEIGHT_PER_ITEM = 200;
+const STORAGE_KEY = 'gift_prices_v1';
+const INITIAL_ITEMS = [
+    { id: 1, name: 'Огромный', price: 0, qty: 0, color: '#ef4444' },
+    { id: 2, name: 'Большой', price: 0, qty: 0, color: '#10b981' },
+    { id: 3, name: 'Обычный', price: 0, qty: 0, color: '#3b82f6' },
+    { id: 4, name: 'Маленький', price: 0, qty: 0, color: '#f59e0b' },
+    { id: 5, name: 'Скромный', price: 0, qty: 0, color: '#9fd3ff' },
+];
+
+// Быстрые SVG-иконки (без внешней библиотеки)
+const GiftIcon = ({ color }) => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="8" width="18" height="4" rx="1"/>
+        <path d="M12 8v13"/>
+        <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+        <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+    </svg>
+);
+
+const StatIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7be3a0" strokeWidth="2" strokeLinecap="round">
+        <line x1="4" y1="20" x2="4" y2="12"/><line x1="10" y1="20" x2="10" y2="4"/>
+        <line x1="16" y1="20" x2="16" y2="8"/><line x1="22" y1="20" x2="22" y2="2"/>
+    </svg>
+);
+
+function App() {
+    const [items, setItems] = useState(INITIAL_ITEMS);
+    const [session, setSession] = useState({ totalQty: 0, totalSum: 0, deals: 0, totalWeight: 0 });
+    const [history, setHistory] = useState([]);
+    const [toast, setToast] = useState('');
+    const [autoCopy, setAutoCopy] = useState(true);
+    const inputRefs = useRef([]);
+
+    useEffect(() => {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed && typeof parsed === 'object') {
+                    setItems(prev => prev.map(item => ({
+                        ...item,
+                        price: parsed[item.id] !== undefined ? Number(parsed[item.id]) || 0 : 0
+                    })));
+                }
+            }
+        } catch (e) {}
+    }, []);
+
+    const persistPrices = (newItems) => {
+        try {
+            const map = {};
+            newItems.forEach(i => { map[i.id] = Number(i.price) || 0; });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+        } catch (e) {}
+    };
+
+    const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 2200); };
+    const totalSum = items.reduce((acc, item) => acc + (Number(item.price) * Number(item.qty)), 0);
+    const totalQty = items.reduce((acc, item) => acc + Number(item.qty), 0);
+    const totalWeight = totalQty * WEIGHT_PER_ITEM;
+
+    const updateField = (id, field, value) => {
+        const val = value === '' ? 0 : Math.max(0, parseInt(value, 10));
+        const next = items.map(item => item.id === id ? { ...item, [field]: val } : item);
+        setItems(next);
+        if (field === 'price') persistPrices(next);
+    };
+
+    const changeQty = (id, delta) => {
+        setItems(items.map(item => {
+            if (item.id !== id) return item;
+            return { ...item, qty: Math.max(0, Number(item.qty) + delta) };
+        }));
+    };
+
+    const changePrice = (id, delta) => {
+        const next = items.map(item => {
+            if (item.id !== id) return item;
+            return { ...item, price: Math.max(0, Number(item.price) + delta) };
+        });
+        setItems(next);
+        persistPrices(next);
+    };
+
+    const handleKeyDown = (e, index) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (index === items.length - 1) { if (autoCopy) handleCopySum(); inputRefs.current[0]?.focus(); }
+            else { inputRefs.current[index + 1]?.focus(); }
+            return;
+        }
+        if (e.key === 'ArrowUp') { e.preventDefault(); changeQty(items[index].id, 1); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); changeQty(items[index].id, -1); }
+    };
+
+    const handlePriceKeyDown = (e, index) => {
+        if (e.key === 'ArrowUp') { e.preventDefault(); changePrice(items[index].id, 100); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); changePrice(items[index].id, -100); }
+    };
+
+    const handleCopySum = () => { navigator.clipboard.writeText(`${totalSum.toLocaleString('ru-RU')} ₽`); showToast('Сумма скопирована'); };
+
+    const handleCopyReceipt = () => {
+        const activeItems = items.filter(i => Number(i.qty) > 0);
+        if (activeItems.length === 0) return showToast('Пусто');
+        const receiptLines = activeItems.map(i => `${i.name} ${i.qty}×${Number(i.price).toLocaleString('ru-RU')}`);
+        const itemsString = receiptLines.join(' + ');
+        const totalString = `= ${totalSum.toLocaleString('ru-RU')} ₽ (${totalQty} шт.)`;
+        let finalReceipt = itemsString.length > 50 ? `${itemsString}\n${totalString}` : `${itemsString} ${totalString}`;
+        navigator.clipboard.writeText(finalReceipt);
+        showToast('Чек скопирован');
+    };
+
+    const handleSaveDeal = () => {
+        if (totalQty === 0) return showToast('Добавьте подарки');
+        const now = new Date();
+        const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        const activeItems = items.filter(i => Number(i.qty) > 0);
+        const itemsSummary = activeItems.map(i => `${i.name} (${i.qty})`).join(', ');
+        const newDeal = { id: Date.now(), time: timeString, sum: totalSum, qty: totalQty, weight: totalWeight, itemsText: itemsSummary };
+        setHistory(prev => [newDeal, ...prev].slice(0, 10));
+        setSession(prev => ({ totalQty: prev.totalQty + totalQty, totalSum: prev.totalSum + totalSum, deals: prev.deals + 1, totalWeight: prev.totalWeight + totalWeight }));
+        setItems(items.map(item => ({ ...item, qty: 0 })));
+        showToast('Сделка записана');
+    };
+
+    const clearAll = () => { setItems(items.map(i => ({...i, qty: 0}))); };
+
+    const handleExportCSV = () => {
+        if (session.deals === 0) return showToast('Нет данных');
+        let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+        csvContent += "Сделка №;Время;Сумма;Кол-во;Вес;Состав\n";
+        [...history].reverse().forEach((deal, index) => { csvContent += `${index + 1};${deal.time};${deal.sum};${deal.qty};${deal.weight};"${deal.itemsText}"\n`; });
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", `Отчет.csv`);
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        showToast('Отчёт скачан');
+    };
+
+    return (
+        <div>
+            <div className="header">
+                <div className="brand">
+                    <div className="brand-icon"><GiftIcon color="#9fd3ff" /></div>
+                    <div>
+                        <div className="title">КАЛЬКУЛЯТОР ПОДАРКОВ</div>
+                        <div className="subtitle">Цены сохраняются между запусками</div>
+                    </div>
+                </div>
+                <div className="header-actions">
+                    <button className="btn-danger" onClick={clearAll}>Сброс</button>
+                    <button className="btn-primary" onClick={handleSaveDeal}>+ Записать сделку</button>
+                </div>
+            </div>
+
+            <div className="container">
+                <div className="panel">
+                    <div className="list-headers">
+                        <div>Подарок</div>
+                        <div>Цена</div>
+                        <div style={{textAlign: 'center'}}>Кол-во</div>
+                        <div>Вес</div>
+                        <div>Сумма</div>
+                    </div>
+
+                    {items.map((item, index) => (
+                        <div key={item.id} className={`row ${item.qty > 0 ? 'active' : ''}`}>
+                            <div className="row-name">
+                                <div className="row-icon">
+                                    <GiftIcon color={item.color} />
+                                    <div className="icon-dot" style={{backgroundColor: item.color, color: item.color}}></div>
+                                </div>
+                                <div>
+                                    {item.name}
+                                    <div className="row-sub">#{index + 1}</div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <input
+                                    type="number"
+                                    value={item.price}
+                                    onChange={(e) => updateField(item.id, 'price', e.target.value)}
+                                    onKeyDown={(e) => handlePriceKeyDown(e, index)}
+                                    title="Нажмите сюда и используйте ↑↓ для изменения цены на 100"
+                                />
+                            </div>
+
+                            <div className="qty-stepper">
+                                <button className="qty-btn" onClick={() => changeQty(item.id, -1)} title="Уменьшить">−</button>
+                                <input
+                                    type="number"
+                                    className="qty-input"
+                                    value={item.qty}
+                                    ref={el => inputRefs.current[index] = el}
+                                    onChange={(e) => updateField(item.id, 'qty', e.target.value)}
+                                    onKeyDown={(e) => handleKeyDown(e, index)}
+                                    title="Нажмите сюда и используйте ↑↓ для изменения количества"
+                                />
+                                <button className="qty-btn" onClick={() => changeQty(item.id, 1)} title="Увеличить">+</button>
+                            </div>
+
+                            <div className="row-weight">{item.qty > 0 ? `${item.qty * WEIGHT_PER_ITEM} г` : '—'}</div>
+                            <div className={`row-sum ${item.qty === 0 ? 'empty' : ''}`}>{(item.price * item.qty).toLocaleString('ru-RU')}</div>
+                        </div>
+                    ))}
+
+                    <div className="total-box">
+                        <div className="total-flex">
+                            <div>
+                                <div className="total-label">Итого к оплате · {totalQty} шт.</div>
+                                <div className="total-value">{totalSum.toLocaleString('ru-RU')} ₽</div>
+                            </div>
+                            <div className="weight-badge">⚖ {totalWeight} г</div>
+                            <div className="total-actions">
+                                <button className="btn-ice" onClick={handleCopySum}>Копировать</button>
+                                <button className="btn-ghost" onClick={handleCopyReceipt}>Чек</button>
+                            </div>
+                        </div>
+                        <label className="auto-copy">
+                            <input type="checkbox" checked={autoCopy} onChange={(e) => setAutoCopy(e.target.checked)} />
+                            Авто-копирование суммы после Enter
+                        </label>
+                    </div>
+                </div>
+
+                <div className="right-panel">
+                    <div className="panel">
+                        <div className="card-title">
+                            <StatIcon />
+                            Статистика сессии
+                            <span className="badge">{session.deals} сделок</span>
+                        </div>
+                        <div className="stat-grid">
+                            <div className="stat-card">
+                                <div className="label">Продано</div>
+                                <div className="value ice">{session.totalQty}</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="label">Вес</div>
+                                <div className="value gold">{session.totalWeight} г</div>
+                            </div>
+                        </div>
+                        <div className="history-item" style={{marginBottom: '12px'}}>
+                            <div className="history-header"><span>Выручка</span><span>{session.totalSum.toLocaleString('ru-RU')} ₽</span></div>
+                        </div>
+                        <button className="btn-ghost" onClick={handleExportCSV} style={{width: '100%'}}>📥 Экспорт CSV</button>
+                    </div>
+
+                    <div className="panel">
+                        <div className="card-title">
+                            📋 Журнал сделок
+                        </div>
+                        <div className="history-list">
+                            {history.length === 0 ? (
+                                <div className="empty-state">❄ Пока нет записанных сделок</div>
+                            ) : (
+                                history.map((deal) => (
+                                    <div key={deal.id} className="history-item">
+                                        <div className="history-header"><span>{deal.time}</span><span>{deal.sum.toLocaleString('ru-RU')} ₽</span></div>
+                                        <div className="history-details">{deal.itemsText}</div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {toast && <div className="toast">{toast}</div>}
+        </div>
+    );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
