@@ -135,7 +135,6 @@ body {
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(159, 211, 255, 0.1); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--ice); }
 .title { font-size: 21px; font-weight: 800; color: #fff; letter-spacing: 0.4px; }
-.subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
 button { cursor: pointer; border: none; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 12.5px; transition: transform 0.1s ease, filter 0.15s ease; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-family: inherit; }
@@ -181,7 +180,7 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
 .total-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 4px; }
 .total-value { font-size: 34px; font-weight: 800; color: var(--text); letter-spacing: 0.4px; }
 .weight-badge { font-size: 13px; color: var(--ice); font-weight: 600; background: rgba(159, 211, 255, 0.08); border: 1px solid var(--border); padding: 6px 12px; border-radius: 9px; }
-.total-actions { display: flex; gap: 8px; }
+.total-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .auto-copy { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(140, 154, 140, 0.14); cursor: pointer; }
 .auto-copy input { accent-color: var(--ice); width: 15px; height: 15px; }
 
@@ -223,7 +222,6 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
 .theme-select option { background: var(--panel); color: var(--text); }
 .theme-select option:checked, .theme-select option:hover { background: var(--ice); color: var(--bg); }
 
-/* Модальное окно инструкции */
 .modal-overlay {
     position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
     display: flex; align-items: center; justify-content: center;
@@ -244,9 +242,50 @@ input[type="number"]:focus { outline: none; border-color: var(--ice); }
     background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border);
     font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ice);
 }
-.modal-close {
-    margin-top: 18px; width: 100%;
+.modal-close { margin-top: 18px; width: 100%; }
+
+.titlebar {
+    display: none;
+    height: 32px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 4000;
+    -webkit-app-region: drag;
+    user-select: none;
+    transition: background 0.25s ease, border-color 0.25s ease;
 }
+.titlebar .tb-title {
+    font-size: 12px;
+    color: var(--muted);
+    padding-left: 8px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+.titlebar .tb-buttons { display: flex; -webkit-app-region: no-drag; }
+.titlebar button {
+    width: 40px;
+    height: 32px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    color: var(--text);
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+}
+.titlebar button:hover { background: rgba(255, 255, 255, 0.08); }
+.titlebar .tb-close:hover { background: #e81123; color: #fff; }
+
+body.electron { padding-top: 52px; }
+body.electron .titlebar { display: flex; }
 </style>
 </head>
 <body>
@@ -300,6 +339,15 @@ const StatIcon = () => (
     </svg>
 );
 
+const keyToLatin = (key) => {
+    const map = {
+        'й':'q','ц':'w','у':'e','к':'r','е':'t','н':'y','г':'u','ш':'i','щ':'o','з':'p','х':'[','ъ':']',
+        'ф':'a','ы':'s','в':'d','а':'f','п':'g','р':'h','о':'j','л':'k','д':'l','ж':';','э':"'",
+        'я':'z','ч':'x','с':'c','м':'v','и':'b','т':'n','ь':'m','б':',','ю':'.'
+    };
+    return map[key.toLowerCase()] || key.toLowerCase();
+};
+
 function App() {
     const [items, setItems] = useState(INITIAL_ITEMS);
     const [session, setSession] = useState({ totalQty: 0, totalSum: 0, deals: 0, totalWeight: 0 });
@@ -311,7 +359,10 @@ function App() {
     const inputRefs = useRef([]);
     const priceRefs = useRef([]);
 
+    const isElectron = typeof window !== 'undefined' && !!window.electronAPI;
+
     useEffect(() => {
+        if (isElectron) document.body.classList.add('electron');
         try {
             const saved = localStorage.getItem(STORAGE_KEY);
             if (saved) {
@@ -411,6 +462,14 @@ function App() {
         showToast('Чек скопирован');
     };
 
+    // Копирование сообщения «СКУПАЮ ПОДАРКИ» с ценами через |
+    const handleCopyBuyout = () => {
+        const prices = items.map(i => Number(i.price) || 0).join('|');
+        const text = `СКУПАЮ ПОДАРКИ\n${prices}`;
+        navigator.clipboard.writeText(text);
+        showToast('Пример скупки скопирован');
+    };
+
     const handleSaveDeal = () => {
         if (totalQty === 0) return showToast('Добавьте подарки');
         const now = new Date();
@@ -442,24 +501,25 @@ function App() {
         const onGlobalKey = (e) => {
             const tag = (document.activeElement?.tagName || '').toLowerCase();
             const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+            const key = keyToLatin(e.key);
 
-            if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 's') {
+            if (e.ctrlKey && !e.shiftKey && key === 's') {
                 e.preventDefault();
                 handleSaveDeal();
                 return;
             }
-            if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'c') {
+            if (e.ctrlKey && !e.shiftKey && key === 'c') {
                 if (inInput) return;
                 e.preventDefault();
                 handleCopySum();
                 return;
             }
-            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'c') {
+            if (e.ctrlKey && e.shiftKey && key === 'c') {
                 e.preventDefault();
                 handleCopyReceipt();
                 return;
             }
-            if (e.ctrlKey && e.key.toLowerCase() === 'r') {
+            if (e.ctrlKey && key === 'r') {
                 e.preventDefault();
                 clearAll();
                 return;
@@ -470,7 +530,7 @@ function App() {
                 if (priceRefs.current[idx]) priceRefs.current[idx].focus();
                 return;
             }
-            if (e.altKey && e.key.toLowerCase() === 'q') {
+            if (e.altKey && key === 'q') {
                 e.preventDefault();
                 inputRefs.current[0]?.focus();
                 return;
@@ -482,12 +542,22 @@ function App() {
 
     return (
         <div>
+            {isElectron && (
+                <div className="titlebar">
+                    <div className="tb-title">Калькулятор Подарков</div>
+                    <div className="tb-buttons">
+                        <button onClick={() => window.electronAPI.minimize()} title="Свернуть">—</button>
+                        <button onClick={() => window.electronAPI.maximize()} title="Развернуть">□</button>
+                        <button className="tb-close" onClick={() => window.electronAPI.close()} title="Закрыть">✕</button>
+                    </div>
+                </div>
+            )}
+
             <div className="header">
                 <div className="brand">
                     <div className="brand-icon"><GiftIcon color="#9fd3ff" /></div>
                     <div>
                         <div className="title">КАЛЬКУЛЯТОР ПОДАРКОВ</div>
-                        <div className="subtitle">Ctrl+S — записать · Ctrl+C — сумма · Alt+1..5 — цена</div>
                     </div>
                 </div>
                 <div className="header-actions">
@@ -501,6 +571,15 @@ function App() {
                             <option key={t.id} value={t.id}>{t.name}</option>
                         ))}
                     </select>
+                    <a
+                        className="btn-ghost"
+                        href="https://github.com/niketumanasaki/gift-calculator/releases"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Скачать программу"
+                    >
+                        💻 Скачать программу
+                    </a>
                     <button className="btn-ghost" onClick={() => setShowHelp(true)}>📖 Инструкция</button>
                     <a
                         href="https://t.me/giftcalc_feedback_bot"
@@ -578,6 +657,7 @@ function App() {
                             <div className="total-actions">
                                 <button className="btn-ice" onClick={handleCopySum}>Копировать</button>
                                 <button className="btn-ghost" onClick={handleCopyReceipt}>Чек</button>
+                                <button className="btn-ghost" onClick={handleCopyBuyout} title="Скопировать сообщение «СКУПАЮ ПОДАРКИ» с ценами через |">📋 Скупка</button>
                             </div>
                         </div>
                         <label className="auto-copy">
@@ -653,6 +733,7 @@ function App() {
                             <li><b>Цена</b> — можно вводить вручную.</li>
                             <li><b>Копировать</b> — копирует итоговую сумму.</li>
                             <li><b>Чек</b> — копирует краткий чек.</li>
+                            <li><b>📋 Скупка</b> — копирует сообщение «СКУПАЮ ПОДАРКИ» и цены через «|» (пример: СКУПАЮ ПОДАРКИ 13000|7500|4000|4000|4000).</li>
                             <li><b>+ Записать сделку</b> — сохраняет расчёт в журнал и обнуляет количество.</li>
                             <li><b>Сброс</b> — обнуляет количество, цены остаются.</li>
                             <li><b>Экспорт CSV</b> — сохраняет отчёт для Excel.</li>
@@ -671,6 +752,7 @@ function App() {
                             <li><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> — копировать чек.</li>
                             <li><kbd>Ctrl</kbd> + <kbd>R</kbd> — сбросить количество.</li>
                         </ul>
+                        <p>Горячие клавиши работают в любой раскладке (русской и английской).</p>
 
                         <h3>💾 Сохранение</h3>
                         <p>Цены автоматически сохраняются между запусками. Количество и журнал — только на время сессии.</p>
