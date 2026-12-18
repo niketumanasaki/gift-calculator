@@ -462,10 +462,10 @@ function App() {
         showToast('Чек скопирован');
     };
 
-    // Копирование сообщения «СКУПАЮ ПОДАРКИ» с ценами через |
+    // Копирование сообщения скупки: "СКУПАЮ ПОДАРКИ" + цены через | + призыв в отряд
     const handleCopyBuyout = () => {
         const prices = items.map(i => Number(i.price) || 0).join('|');
-        const text = `СКУПАЮ ПОДАРКИ\n${prices}`;
+        const text = `СКУПАЮ ПОДАРКИ\n${prices}[Вступайте в мой отряд]`;
         navigator.clipboard.writeText(text);
         showToast('Пример скупки скопирован');
     };
@@ -576,18 +576,18 @@ function App() {
                         href="https://github.com/niketumanasaki/gift-calculator/releases"
                         target="_blank"
                         rel="noopener noreferrer"
-                        title="Скачать программу"
+                        title="Скачать .exe для Windows"
                     >
-                        💻 Скачать программу
+                        Скачать для Windows (.exe)
                     </a>
-                    <button className="btn-ghost" onClick={() => setShowHelp(true)}>📖 Инструкция</button>
+                    <button className="btn-ghost" onClick={() => setShowHelp(true)}>Инструкция</button>
                     <a
                         href="https://t.me/giftcalc_feedback_bot"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn-ghost"
                     >
-                        💬 Предложить идею
+                        Предложить идею
                     </a>
                     <button className="btn-danger" onClick={clearAll}>Сброс</button>
                     <button className="btn-primary" onClick={handleSaveDeal}>+ Записать сделку</button>
@@ -653,11 +653,11 @@ function App() {
                                 <div className="total-label">Итого к оплате · {totalQty} шт.</div>
                                 <div className="total-value">{totalSum.toLocaleString('ru-RU')} ₽</div>
                             </div>
-                            <div className="weight-badge">⚖ {totalWeight} г</div>
+                            <div className="weight-badge">Вес: {totalWeight} г</div>
                             <div className="total-actions">
                                 <button className="btn-ice" onClick={handleCopySum}>Копировать</button>
                                 <button className="btn-ghost" onClick={handleCopyReceipt}>Чек</button>
-                                <button className="btn-ghost" onClick={handleCopyBuyout} title="Скопировать сообщение «СКУПАЮ ПОДАРКИ» с ценами через |">📋 Скупка</button>
+                                <button className="btn-ghost" onClick={handleCopyBuyout} title="Скопировать сообщение скупки с ценами через | и призывом в отряд">Скупка</button>
                             </div>
                         </div>
                         <label className="auto-copy">
@@ -687,16 +687,16 @@ function App() {
                         <div className="history-item" style={{marginBottom: '12px'}}>
                             <div className="history-header"><span>Выручка</span><span>{session.totalSum.toLocaleString('ru-RU')} ₽</span></div>
                         </div>
-                        <button className="btn-ghost" onClick={handleExportCSV} style={{width: '100%'}}>📥 Экспорт CSV</button>
+                        <button className="btn-ghost" onClick={handleExportCSV} style={{width: '100%'}}>Экспорт CSV</button>
                     </div>
 
                     <div className="panel">
                         <div className="card-title">
-                            📋 Журнал сделок
+                            Журнал сделок
                         </div>
                         <div className="history-list">
                             {history.length === 0 ? (
-                                <div className="empty-state">❄ Пока нет записанных сделок</div>
+                                <div className="empty-state">Пока нет записанных сделок</div>
                             ) : (
                                 history.map((deal) => (
                                     <div key={deal.id} className="history-item">
@@ -711,7 +711,7 @@ function App() {
             </div>
 
             <div className="footer">
-                💡 Есть идея или нашли баг?{' '}
+                Есть идея или нашли баг?{' '}
                 <a
                     href="https://t.me/giftcalc_feedback_bot"
                     target="_blank"
@@ -724,22 +724,22 @@ function App() {
             {showHelp && (
                 <div className="modal-overlay" onClick={() => setShowHelp(false)}>
                     <div className="modal" onClick={(e) => e.stopPropagation()}>
-                        <h2>📖 Как пользоваться калькулятором</h2>
+                        <h2>Как пользоваться калькулятором</h2>
                         <p>Введите цену подарка в поле «Цена» и количество в поле «Кол-во». Сумма и вес считаются автоматически.</p>
 
-                        <h3>🖱 Кнопки и поля</h3>
+                        <h3>Кнопки и поля</h3>
                         <ul>
                             <li><b>−</b> / <b>+</b> — уменьшить/увеличить количество.</li>
                             <li><b>Цена</b> — можно вводить вручную.</li>
                             <li><b>Копировать</b> — копирует итоговую сумму.</li>
                             <li><b>Чек</b> — копирует краткий чек.</li>
-                            <li><b>📋 Скупка</b> — копирует сообщение «СКУПАЮ ПОДАРКИ» и цены через «|» (пример: СКУПАЮ ПОДАРКИ 13000|7500|4000|4000|4000).</li>
+                            <li><b>Скупка</b> — копирует сообщение «СКУПАЮ ПОДАРКИ», цены через «|» и призыв в отряд.</li>
                             <li><b>+ Записать сделку</b> — сохраняет расчёт в журнал и обнуляет количество.</li>
                             <li><b>Сброс</b> — обнуляет количество, цены остаются.</li>
                             <li><b>Экспорт CSV</b> — сохраняет отчёт для Excel.</li>
                         </ul>
 
-                        <h3>⌨️ Горячие клавиши</h3>
+                        <h3>Горячие клавиши</h3>
                         <ul>
                             <li><kbd>↑</kbd> / <kbd>↓</kbd> в поле «Цена» — ±100 ₽.</li>
                             <li><kbd>↑</kbd> / <kbd>↓</kbd> в поле «Кол-во» — ±1.</li>
@@ -754,7 +754,7 @@ function App() {
                         </ul>
                         <p>Горячие клавиши работают в любой раскладке (русской и английской).</p>
 
-                        <h3>💾 Сохранение</h3>
+                        <h3>Сохранение</h3>
                         <p>Цены автоматически сохраняются между запусками. Количество и журнал — только на время сессии.</p>
 
                         <button className="btn-primary modal-close" onClick={() => setShowHelp(false)}>Понятно</button>
